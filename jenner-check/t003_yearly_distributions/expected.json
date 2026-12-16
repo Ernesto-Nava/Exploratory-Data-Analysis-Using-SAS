@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-16T11:10:32.987025Z",
+  "_captured_run_id": "r_d2bd56b5795b4355a7d64b29851f38fd",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.KICKSTARTER has 60 observations and 8 variables.",
+    "NOTE: Table WORK.SCSL_FLD_CNCL_PRJCTS created, with 60 rows and 8 columns.",
+    "NOTE: The data set WORK.PRJCT_YRS has 60 observations and 9 variables.",
+    "NOTE: Table WORK.SCSL_FLD_CNCL_PRJCTS_YRS created, with 60 rows and 9 columns."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

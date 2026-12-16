@@ -1,0 +1,55 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* small stand-in for the Kickstarter DATA.csv the script imports */
+5          data work.kickstarter;
+6            length ID 8 Main_Category $15 State $12;
+7            informat deadline date9. launched datetime20.;
+8            format deadline date9. launched datetime20.;
+9            input ID Main_Category $ deadline launched State $ backers USD_pledged_real USD_goal_real;
+10           datalines;
+71         ;
+72         run;
+
+NOTE: The data set WORK.KICKSTARTER has 60 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+73
+74         proc sql;
+75         create table scsl_fld_cncl_prjcts as
+76         select *
+77         from work.kickstarter
+78         where state = 'successful' OR state = 'failed' OR state = 'canceled';
+NOTE: Table WORK.SCSL_FLD_CNCL_PRJCTS created, with 60 rows and 8 columns.
+79
+80         proc means data= scsl_fld_cncl_prjcts n mean median stddev min max p25 p75 maxdec= 2;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+81          var USD_pledged_real USD_goal_real;
+82          title 'Summary Statistics';
+83         run;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+84
+85         proc tabulate data= scsl_fld_cncl_prjcts;
+86          class Main_Category State;
+87          var USD_pledged_real USD_goal_real;
+88          table Main_Category,State*(USD_pledged_real USD_goal_real)*(N Mean Median StdDev Min Max p25 p75);
+89          title 'Summary Statistics';
+90         run;
+NOTE: PROCEDURE TABULATE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+91

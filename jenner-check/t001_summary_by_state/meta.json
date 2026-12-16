@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_summary_by_state",
+  "source_file": "SAScode_PJT1.sas",
+  "source_blob_sha": "9f32c90573f0c33ae4c00d2937e2c3bce5377bc4",
+  "source_commit": "4e675cb468eb3f9e71ccd0a9afa9abfe7efd9159",
+  "notes": "Filters to successful/failed/canceled with PROC SQL, then PROC MEANS and PROC TABULATE by category and state (script lines 15-31). Kickstarter CSV replaced by a 60-row inline sample."
+}

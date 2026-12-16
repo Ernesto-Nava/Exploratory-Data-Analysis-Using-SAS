@@ -1,0 +1,246 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* small stand-in for the Kickstarter DATA.csv the script imports */
+5          data work.kickstarter;
+6            length ID 8 Main_Category $15 State $12;
+7            informat deadline date9. launched datetime20.;
+8            format deadline date9. launched datetime20.;
+9            input ID Main_Category $ deadline launched State $ backers USD_pledged_real USD_goal_real;
+10           datalines;
+71         ;
+72         run;
+
+NOTE: The data set WORK.KICKSTARTER has 60 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+73
+74         proc sql;
+75         create table scsl_fld_cncl_prjcts as
+76         select *
+77         from work.kickstarter
+78         where state = 'successful' OR state = 'failed' OR state = 'canceled';
+NOTE: Table WORK.SCSL_FLD_CNCL_PRJCTS created, with 60 rows and 8 columns.
+79
+80         /*Year Variable and 2014-2018 Data Sets*/
+81         data prjct_yrs;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+82         set scsl_fld_cncl_prjcts;
+83         Deadline_Year = year(deadline);
+84         run;
+
+NOTE: There were 60 observations read from the data set WORK.SCSL_FLD_CNCL_PRJCTS.
+NOTE: The data set WORK.PRJCT_YRS has 60 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+85
+86         proc sql;
+87         create table scsl_fld_cncl_prjcts_yrs as
+88         select *
+89         from prjct_yrs
+90         where Deadline_Year = 2014 OR Deadline_Year = 2015 OR Deadline_Year = 2016 OR Deadline_Year = 2017 OR Deadline_Year = 2018;
+NOTE: Table WORK.SCSL_FLD_CNCL_PRJCTS_YRS created, with 60 rows and 9 columns.
+91
+92         data usd_project_success;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+93         set scsl_fld_cncl_prjcts_yrs;
+94         Pledged_Goal_Real_Diff = usd_pledged_real - usd_goal_real;
+95         run;
+
+NOTE: There were 60 observations read from the data set WORK.SCSL_FLD_CNCL_PRJCTS_YRS.
+NOTE: The data set WORK.USD_PROJECT_SUCCESS has 60 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+96
+97         /*Correlation and Causation*/
+98         data new_launch;
+99            set usd_project_success;
+100           launch_date = datepart(launched);
+101           format launch_date mmddyy10.;
+102        run;
+
+NOTE: There were 60 observations read from the data set WORK.USD_PROJECT_SUCCESS.
+NOTE: The data set WORK.NEW_LAUNCH has 60 observations and 11 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+103
+104        data l_d_duration;
+105           set new_launch;
+106           date1=launch_date;
+107           date2=deadline;
+108           days=intck('day', date1, date2);
+109           put days=;
+110        run;
+days=15
+days=26
+days=37
+days=48
+days=59
+days=25
+days=36
+days=47
+days=58
+days=24
+days=35
+days=46
+days=57
+days=23
+days=34
+days=45
+days=56
+days=22
+days=33
+days=44
+days=55
+days=21
+days=32
+days=43
+days=54
+days=20
+days=31
+days=42
+days=53
+days=19
+days=30
+days=41
+days=52
+days=18
+days=29
+days=40
+days=51
+days=17
+days=28
+days=39
+days=50
+days=16
+days=27
+days=38
+days=49
+days=15
+days=26
+days=37
+days=48
+days=59
+days=25
+days=36
+days=47
+days=58
+days=24
+days=35
+days=46
+days=57
+days=23
+days=34
+
+NOTE: There were 60 observations read from the data set WORK.NEW_LAUNCH.
+NOTE: The data set WORK.L_D_DURATION has 60 observations and 14 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+111
+112        proc corr data=l_d_duration spearman;
+113         var usd_goal_real usd_pledged_real backers days;
+114         title 'Study Spearman Correlation Test';
+115        run;
+NOTE: PROCEDURE CORR used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+116
+117        /*Duration averages*/
+118        proc sql;
+119        create table prjcts_duration as
+120        select State, COUNT(ID) as Number_of_Projects, SUM(days) as Total_Days_Btwn_Launch_Deadline, AVG(days) as Average_Duration
+121        from l_d_duration
+122        group by State;
+NOTE: Table WORK.PRJCTS_DURATION created, with 3 rows and 4 columns.
+123
+124        /*Failed and Successful Comparison and T-test*/
+125        proc sort data= l_d_duration;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+126         by Deadline_Year state;
+127        run;
+NOTE: There were 60 observations read from the data set WORK.L_D_DURATION.
+NOTE: The data set WORK.L_D_DURATION has 60 observations and 14 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+128
+129        proc sql;
+130        create table fail_success_pjcts as
+131        select *
+132        from l_d_duration
+133        where state = 'failed' OR state = 'successful';
+NOTE: Table WORK.FAIL_SUCCESS_PJCTS created, with 50 rows and 14 columns.
+134
+135        proc means data= fail_success_pjcts mean maxdec= 2 noprint;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+136         by Deadline_Year state;
+137         var usd_pledged_real usd_goal_real;
+138         output out=means2
+139          mean= AvgPledgedReal AvgGoalReal;
+140        run;
+NOTE: The data set WORK.MEANS2 has 10 observations and 6 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+141
+142        proc sgpanel  data= means2;
+143         panelby state;
+144         series x=Deadline_Year y=AvgPledgedReal;
+145         series x=Deadline_Year y=AvgGoalReal;
+146         title 'Average USD Goal Real and USD Pledged Real for Failed and Successful Projects Over Time';
+147        run;
+NOTE: Listing image output written to ./ods_output/sgpanel.svg.
+NOTE: PROCEDURE SGPANEL used (Total process time):
+      real time           0.24 seconds
+      cpu time            0.23 seconds
+      
+
+148
+149        proc ttest data=means2 sides=L alpha=0.05;
+150         class state;
+151         var AvgGoalReal;
+152        run;
+NOTE: PROCEDURE TTEST used (Total process time):
+      real time           0.26 seconds
+      cpu time            0.26 seconds
+      
+
+153

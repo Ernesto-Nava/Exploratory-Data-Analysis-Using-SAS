@@ -1,0 +1,127 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* small stand-in for the Kickstarter DATA.csv the script imports */
+5          data work.kickstarter;
+6            length ID 8 Main_Category $15 State $12;
+7            informat deadline date9. launched datetime20.;
+8            format deadline date9. launched datetime20.;
+9            input ID Main_Category $ deadline launched State $ backers USD_pledged_real USD_goal_real;
+10           datalines;
+71         ;
+72         run;
+
+NOTE: The data set WORK.KICKSTARTER has 60 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+73
+74         /*Successful projects*/
+75         proc sql;
+76         create table successful_projects as
+77         select *
+78         from work.kickstarter
+79         where state= 'successful';
+NOTE: Table WORK.SUCCESSFUL_PROJECTS created, with 30 rows and 8 columns.
+80
+81         proc sql;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+82         create table successful_projects_count as
+83         select COUNT(*)
+84         from work.kickstarter
+85         where state= 'successful';
+NOTE: Table WORK.SUCCESSFUL_PROJECTS_COUNT created, with 1 rows and 1 columns.
+86
+87         proc means data= successful_projects n mean median stddev min max p25 p75 maxdec= 2;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+88          var USD_pledged_real USD_goal_real;
+89          title 'Summary Statistics of Successful Projects';
+90         run;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+91
+92         /*Failed projects*/
+93         proc sql;
+94         create table failed_projects as
+95         select *
+96         from work.kickstarter
+97         where state= 'failed';
+NOTE: Table WORK.FAILED_PROJECTS created, with 20 rows and 8 columns.
+98
+99         proc sql;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+100        create table failed_projects_count as
+101        select COUNT(*)
+102        from work.kickstarter
+103        where state= 'failed';
+NOTE: Table WORK.FAILED_PROJECTS_COUNT created, with 1 rows and 1 columns.
+104
+105        proc means data= failed_projects n mean median stddev min max p25 p75 maxdec= 2;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+106         var USD_pledged_real USD_goal_real;
+107         title 'Summary Statistics of Failed Projects';
+108        run;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+109
+110
+111        /*Canceled projects*/
+112        proc sql;
+113        create table canceled_projects as
+114        select *
+115        from work.kickstarter
+116        where state= 'canceled';
+NOTE: Table WORK.CANCELED_PROJECTS created, with 10 rows and 8 columns.
+117
+118        proc sql;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+119        create table canceled_projects_count as
+120        select COUNT(*)
+121        from work.kickstarter
+122        where state= 'canceled';
+NOTE: Table WORK.CANCELED_PROJECTS_COUNT created, with 1 rows and 1 columns.
+123
+124        proc means data= canceled_projects n mean median stddev min max p25 p75 maxdec= 2;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+125         var USD_pledged_real USD_goal_real;
+126         title 'Summary Statistics of Canceled Projects';
+127        run;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+128
