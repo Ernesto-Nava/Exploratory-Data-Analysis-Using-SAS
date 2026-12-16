@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_yearly_distributions",
+  "source_file": "SAScode_PJT1.sas",
+  "source_blob_sha": "9f32c90573f0c33ae4c00d2937e2c3bce5377bc4",
+  "source_commit": "4e675cb468eb3f9e71ccd0a9afa9abfe7efd9159",
+  "notes": "Deadline-year filter, PROC SGPLOT histograms/densities and PROC UNIVARIATE normality tests (script lines 15-19, 112-165). 60-row inline sample."
+}

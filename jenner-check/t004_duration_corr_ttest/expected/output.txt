@@ -1,0 +1,64 @@
+                                            Study Spearman Correlation Test     11:10 Wednesday, December 16, 2026     1
+
+                                                   The CORR Procedure
+
+                              4  Variables:  USD_goal_real USD_pledged_real backers  days
+
+
+                                                   Simple Statistics
+
+                Variable                 N        Mean     Std Dev      Median     Minimum      Maximum
+
+                USD_goal_real           60  8582.94517  5442.61822  7799.11000   950.37000  19736.11000
+                USD_pledged_real        60  6998.90583  7065.56246  3931.83500   101.35000  29297.97000
+                backers                 60   177.03333   176.72203   101.50000     5.00000    737.00000
+                days                    60    37.25000    13.23916    36.50000    15.00000     59.00000
+
+
+                                       Spearman Correlation Coefficients, N = 60
+                                              Prob > |r| under H0: Rho=0
+
+                                       USD_goal_real  USD_pledged_real       backers          days
+
+                     USD_goal_real           1.00000           0.55871       0.55964      -0.21244
+                                                                <.0001        <.0001        0.1032
+
+                     USD_pledged_real        0.55871           1.00000       0.99944      -0.24037
+                                              <.0001                          <.0001        0.0643
+
+                     backers                 0.55964           0.99944       1.00000      -0.23161
+                                              <.0001            <.0001                      0.0750
+
+                     days                   -0.21244          -0.24037      -0.23161       1.00000
+                                              0.1032            0.0643        0.0750
+                Average USD Goal Real and USD Pledged Real for Failed and Successful Projects Over Time                2
+                                                                                11:10 Wednesday, December 16, 2026
+
+                                                  The TTEST Procedure
+                                                 Variable:  AvgGoalReal
+
+                 State       Method                N      Mean   Std Dev   Std Err   Minimum   Maximum
+                 ----------  -------------  --------  --------  --------  --------  --------  --------
+                 failed                            5    8971.7    1366.1     610.9    7454.6   10526.9
+                 successful                        5    7884.8    1460.5     653.2    6295.2   10114.1
+                 Diff (1-2)  Pooled                     1086.9    1414.1     894.4                    
+                 Diff (1-2)  Satterthwaite              1086.9               894.4                    
+
+                 State       Method             Mean     95% CL Mean       Std Dev    95% CL Std Dev  
+                 ----------  -------------  --------  --------  --------  --------  --------  --------
+                 failed                       8971.7    -Infty   10274.1    1366.1     818.5    3925.5
+                 successful                   7884.8    -Infty    9277.3    1460.5     875.0    4196.9
+                 Diff (1-2)  Pooled           1086.9    -Infty    2749.9    1414.1     955.2    2709.1
+                 Diff (1-2)  Satterthwaite    1086.9    -Infty    2750.9                              
+
+                                 Method         Variances        DF   t Value    Pr < t
+                                 -------------  ---------  --------  --------  --------
+                                 Pooled         Equal             8      1.22    0.8705
+                                 Satterthwaite  Unequal      7.9645      1.22    0.8705
+
+                                                 Equality of Variances              
+
+                                    Method      Num DF    Den DF   F Value    Pr > F
+                                    --------  --------  --------  --------  --------
+                                    Folded F         4         4      1.14    0.9000
+

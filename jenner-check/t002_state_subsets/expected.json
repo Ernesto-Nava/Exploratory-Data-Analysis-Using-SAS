@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-16T11:10:32.986792Z",
+  "_captured_run_id": "r_ea8087602bef471eb24da6ac7ac16aaf",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.KICKSTARTER has 60 observations and 8 variables.",
+    "NOTE: Table WORK.SUCCESSFUL_PROJECTS created, with 30 rows and 8 columns.",
+    "NOTE: Table WORK.SUCCESSFUL_PROJECTS_COUNT created, with 1 rows and 1 columns.",
+    "NOTE: Table WORK.FAILED_PROJECTS created, with 20 rows and 8 columns."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

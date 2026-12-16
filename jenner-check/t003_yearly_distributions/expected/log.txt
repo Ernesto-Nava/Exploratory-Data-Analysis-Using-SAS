@@ -1,0 +1,143 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* small stand-in for the Kickstarter DATA.csv the script imports */
+5          data work.kickstarter;
+6            length ID 8 Main_Category $15 State $12;
+7            informat deadline date9. launched datetime20.;
+8            format deadline date9. launched datetime20.;
+9            input ID Main_Category $ deadline launched State $ backers USD_pledged_real USD_goal_real;
+10           datalines;
+71         ;
+72         run;
+
+NOTE: The data set WORK.KICKSTARTER has 60 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+73
+74         proc sql;
+75         create table scsl_fld_cncl_prjcts as
+76         select *
+77         from work.kickstarter
+78         where state = 'successful' OR state = 'failed' OR state = 'canceled';
+NOTE: Table WORK.SCSL_FLD_CNCL_PRJCTS created, with 60 rows and 8 columns.
+79
+80         /*Year Variable and 2014-2018 Data Sets*/
+81         data prjct_yrs;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+82         set scsl_fld_cncl_prjcts;
+83         Deadline_Year = year(deadline);
+84         run;
+
+NOTE: There were 60 observations read from the data set WORK.SCSL_FLD_CNCL_PRJCTS.
+NOTE: The data set WORK.PRJCT_YRS has 60 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+85
+86         proc sql;
+87         create table scsl_fld_cncl_prjcts_yrs as
+88         select *
+89         from prjct_yrs
+90         where Deadline_Year = 2014 OR Deadline_Year = 2015 OR Deadline_Year = 2016 OR Deadline_Year = 2017 OR Deadline_Year = 2018;
+NOTE: Table WORK.SCSL_FLD_CNCL_PRJCTS_YRS created, with 60 rows and 9 columns.
+91
+92         /*Historgrams and Normality*/
+93         proc sgplot data= scsl_fld_cncl_prjcts_yrs;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+94          histogram usd_pledged_real / binstart = 0 binwidth = 200000 ;
+95          density usd_pledged_real / type = kernel;
+96          density usd_pledged_real;
+97          title 'USD Pledged Real';
+98         run;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.17 seconds
+      cpu time            0.15 seconds
+      
+
+99
+100        proc sgplot data= scsl_fld_cncl_prjcts_yrs;
+101         histogram usd_goal_real / binstart = 0 binwidth = 1000000 ;
+102         density usd_goal_real / type = kernel;
+103         density usd_goal_real;
+104         title 'USD Goal Real';
+105        run;
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.09 seconds
+      cpu time            0.09 seconds
+      
+
+106
+107        data usd_project_success;
+108        set scsl_fld_cncl_prjcts_yrs;
+109        Pledged_Goal_Real_Diff = usd_pledged_real - usd_goal_real;
+110        run;
+
+NOTE: There were 60 observations read from the data set WORK.SCSL_FLD_CNCL_PRJCTS_YRS.
+NOTE: The data set WORK.USD_PROJECT_SUCCESS has 60 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+111
+112        proc sgplot data= usd_project_success;
+113         histogram Pledged_Goal_Real_Diff ;
+114         density Pledged_Goal_Real_Diff / type = kernel;
+115         density Pledged_Goal_Real_Diff;
+116         title 'USD Goal Real';
+117        run;
+NOTE: Listing image output written to ./ods_output/sgplot2.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.11 seconds
+      cpu time            0.11 seconds
+      
+
+118
+119        /*Tests for Normality*/
+120        proc univariate normal plot data= usd_project_success alpha=0.05;
+121         var usd_pledged_real;
+122         title 'USD Pledged Real Normality Test';
+123        run;
+NOTE: PROCEDURE UNIVARIATE used (Total process time):
+      real time           0.13 seconds
+      cpu time            0.13 seconds
+      
+
+124
+125        proc univariate normal plot data= usd_project_success alpha=0.05;
+126         var usd_goal_real;
+127         title 'USD Pledged Real Normality Test';
+128        run;
+NOTE: PROCEDURE UNIVARIATE used (Total process time):
+      real time           0.10 seconds
+      cpu time            0.10 seconds
+      
+
+129
+130        proc univariate normal plot data= usd_project_success alpha=0.05;
+131         var Pledged_Goal_Real_Diff;
+132         title 'USD Pledged Real Normality Test';
+133        run;
+NOTE: PROCEDURE UNIVARIATE used (Total process time):
+      real time           0.11 seconds
+      cpu time            0.11 seconds
+      
+
+134
